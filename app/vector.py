@@ -1,6 +1,7 @@
 from app.observability import trace
 import logging
 import time
+import re
 from functools import lru_cache
 from pinecone import Pinecone, ServerlessSpec
 from app.config import settings
@@ -15,10 +16,13 @@ def index():
     s = settings()
     if not s.pinecone_api_key:
         raise RuntimeError("PINECONE_API_KEY is missing from .env")
-    if not s.pinecone_index_name:
-        raise RuntimeError("PINECONE_INDEX_NAME is missing from .env")
+    configured_name = s.pinecone_index_name or s.pinecone_index_host
+    name = re.sub(r"[^a-z0-9-]", "-", configured_name.lower()).strip("-")
+    if not name:
+        raise RuntimeError(
+            "PINECONE_INDEX_NAME or PINECONE_INDEX_HOST is missing from .env"
+        )
     pc = Pinecone(api_key=s.pinecone_api_key)
-    name = s.pinecone_index_name
     # Describe rather than list: avoids listing every index and works for existing indexes.
     try:
         info = pc.describe_index(name)
@@ -26,17 +30,17 @@ def index():
         # Only create on an actual 404; never hide auth/network failures.
         if getattr(exc, 'status', None) != 404:
             raise
-        log.info('Creating Pinecone index %s (dimension=%d, metric=cosine)', name, s.embed_dim)
+        log.info('Creating Pinecone index %s (dimension=%d, metric=cosine)', name, s.embedding_dim)
         try:
-            pc.create_index(name=name, dimension=s.embed_dim, metric='cosine',
+            pc.create_index(name=name, dimension=s.embedding_dim, metric='cosine',
                 spec=ServerlessSpec(cloud=s.pinecone_cloud, region=s.pinecone_region))
         except Exception as create_exc:
             # Another process may have created the index concurrently.
             if getattr(create_exc, 'status', None) != 409:
                 raise
         info = pc.describe_index(name)
-    if int(info.dimension) != s.embed_dim:
-        raise ValueError(f'Pinecone index {name} dimension={info.dimension}, expected {s.embed_dim}. '
+    if int(info.dimension) != s.embedding_dim:
+        raise ValueError(f'Pinecone index {name} dimension={info.dimension}, expected {s.embedding_dim}. '
                          'Use a different index name or matching EMBED_DIM.')
     if str(info.metric).lower() != 'cosine':
         raise ValueError(f'Pinecone index {name} must use cosine metric, got {info.metric}')
