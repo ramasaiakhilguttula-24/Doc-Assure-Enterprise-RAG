@@ -159,9 +159,12 @@ jobs:
           AWS_REGION: ${{ secrets.AWS_REGION }}
           S3_BUCKET: ${{ secrets.S3_BUCKET }}
 
-          BEDROCK_EMBED_MODEL: ${{ secrets.BEDROCK_EMBED_MODEL }}
-          BEDROCK_CHAT_MODEL: ${{ secrets.BEDROCK_CHAT_MODEL }}
-          EMBED_DIM: ${{ secrets.EMBED_DIM }}
+          EMBEDDING_PROVIDER: gemini
+          EMBEDDING_MODEL: gemini-embedding-001
+          EMBEDDING_DIM: "1024"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LLM_PROVIDER: gemini
+          LLM_MODEL: gemini-3.5-flash-lite
 
           PINECONE_API_KEY: ${{ secrets.PINECONE_API_KEY }}
           PINECONE_INDEX_NAME: ${{ secrets.PINECONE_INDEX_NAME }}
@@ -187,9 +190,7 @@ jobs:
             AWS_SECRET_ACCESS_KEY
             AWS_REGION
             S3_BUCKET
-            BEDROCK_EMBED_MODEL
-            BEDROCK_CHAT_MODEL
-            EMBED_DIM
+            GEMINI_API_KEY
             PINECONE_API_KEY
             PINECONE_INDEX_NAME
             PINECONE_CLOUD
@@ -236,10 +237,13 @@ jobs:
           AWS_DEFAULT_REGION: ${{ secrets.AWS_REGION }}
           S3_BUCKET: ${{ secrets.S3_BUCKET }}
 
-          # Bedrock
-          BEDROCK_EMBED_MODEL: ${{ secrets.BEDROCK_EMBED_MODEL }}
-          BEDROCK_CHAT_MODEL: ${{ secrets.BEDROCK_CHAT_MODEL }}
-          EMBED_DIM: ${{ secrets.EMBED_DIM }}
+          # Gemini
+          EMBEDDING_PROVIDER: gemini
+          EMBEDDING_MODEL: gemini-embedding-001
+          EMBEDDING_DIM: "1024"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LLM_PROVIDER: gemini
+          LLM_MODEL: gemini-3.5-flash-lite
 
           # Pinecone
           PINECONE_API_KEY: ${{ secrets.PINECONE_API_KEY }}
@@ -272,9 +276,12 @@ jobs:
             -e AWS_REGION \
             -e AWS_DEFAULT_REGION \
             -e S3_BUCKET \
-            -e BEDROCK_EMBED_MODEL \
-            -e BEDROCK_CHAT_MODEL \
-            -e EMBED_DIM \
+            -e EMBEDDING_PROVIDER \
+            -e EMBEDDING_MODEL \
+            -e EMBEDDING_DIM \
+            -e GEMINI_API_KEY \
+            -e LLM_PROVIDER \
+            -e LLM_MODEL \
             -e PINECONE_API_KEY \
             -e PINECONE_INDEX_NAME \
             -e PINECONE_CLOUD \

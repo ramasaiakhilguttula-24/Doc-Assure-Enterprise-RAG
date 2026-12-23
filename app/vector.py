@@ -41,7 +41,7 @@ def index():
         info = pc.describe_index(name)
     if int(info.dimension) != s.embedding_dim:
         raise ValueError(f'Pinecone index {name} dimension={info.dimension}, expected {s.embedding_dim}. '
-                         'Use a different index name or matching EMBED_DIM.')
+                         'Use a different index name or matching EMBEDDING_DIM.')
     if str(info.metric).lower() != 'cosine':
         raise ValueError(f'Pinecone index {name} must use cosine metric, got {info.metric}')
     deadline = time.monotonic() + s.pinecone_ready_timeout
